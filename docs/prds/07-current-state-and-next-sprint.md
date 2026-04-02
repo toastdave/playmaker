@@ -7,15 +7,15 @@
 - The initial schema already anticipates organizations, football entities, scouting reports, generated artifacts, media assets, and future video analysis
 - Product planning docs are in place for football-first generation, scouting, diagrams, and video roadmap work
 - A real `/workspace` route now exists with a structured game plan request flow and a coach-facing output surface
-- The first generation slice can fall back gracefully when AI routing is unavailable and can persist a generated artifact when the database is running
+- The first generation slice can fall back gracefully when AI routing is unavailable, persist generated artifacts when the database is running, and reopen saved plans from workspace history
 
 ## Recommended immediate priorities
 
-1. Deepen persistence so generated plans reopen in a real workspace history.
-2. Add typed AI output schemas and UI for play generation and remixing.
-3. Implement a deterministic diagram contract for play versions.
-4. Add the first public football source adapter and ingestion flow.
-5. Expand the workspace shell toward signed-in organization and team management.
+1. Add typed AI output schemas and UI for play generation and remixing.
+2. Implement a deterministic diagram contract for play versions.
+3. Add the first public football source adapter and ingestion flow.
+4. Expand the workspace shell toward signed-in organization and team management.
+5. Add richer saved-plan actions such as compare, rename, and archive.
 
 ## Recommended defaults
 
@@ -31,3 +31,5 @@
 - coaches can submit a structured weekly planning brief and receive a rendered football plan
 - the AI execution path now falls back to a deterministic planner if model routing or JSON parsing fails
 - generated plans can create job and artifact rows when the local database is available
+- saved plans now reopen through workspace history and repopulate the planning brief for iteration
+- the flow has been verified locally against Docker-backed Postgres with schema push, seed data, form submission, redirect, and history reload checks

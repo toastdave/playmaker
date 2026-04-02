@@ -5,7 +5,9 @@ const { data, form }: PageProps = $props()
 
 const workspace = $derived(form?.workspace ?? data.workspace)
 const values = $derived(form?.values ?? data.defaults)
-const generatedPlan = $derived(form?.generatedPlan)
+const generatedPlan = $derived(form?.generatedPlan ?? data.generatedPlan)
+const recentPlans = $derived(form?.recentPlans ?? data.recentPlans)
+const activePlanId = $derived(form?.activePlanId ?? data.activePlanId)
 const errors = $derived(form?.errors ?? {})
 const isSuccess = $derived(form?.status === 'success')
 </script>
@@ -114,11 +116,16 @@ const isSuccess = $derived(form?.status === 'success')
 
 			<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
 				<p class="max-w-xl text-sm leading-6 text-[var(--color-slate)]">
-					The current slice returns a structured football plan and optionally persists an artifact when a database is available. Diagram-ready play generation and deeper persistence stay next.
+					This flow now reloads from durable history when the database is running, so the workspace can reopen recent plans instead of only showing one-off output.
 				</p>
-				<button class="rounded-full bg-[var(--color-field)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-field-deep)]" type="submit">
-					Generate game plan
-				</button>
+				<div class="flex flex-wrap items-center gap-3">
+					<a class="rounded-full border border-[var(--color-line)] px-4 py-3 text-sm font-semibold text-[var(--color-field-deep)] transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/workspace">
+						Start new brief
+					</a>
+					<button class="rounded-full bg-[var(--color-field)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-field-deep)]" type="submit">
+						Generate game plan
+					</button>
+				</div>
 			</div>
 
 			<datalist id="team-options">
@@ -136,6 +143,42 @@ const isSuccess = $derived(form?.status === 'success')
 	</div>
 
 	<div class="space-y-6">
+		<div class="rounded-[2rem] border border-[var(--color-line)] bg-white/88 p-6 shadow-[0_16px_60px_rgba(18,59,43,0.08)] backdrop-blur sm:p-7">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div>
+					<p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-field)]">Recent plans</p>
+					<h2 class="mt-2 text-2xl font-semibold text-[var(--color-ink)]">Workspace history</h2>
+				</div>
+				<div class="rounded-full border border-[var(--color-line)] bg-[var(--color-panel)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-field-deep)]">
+					{recentPlans.length} saved
+				</div>
+			</div>
+
+			{#if recentPlans.length > 0}
+				<div class="mt-5 space-y-3">
+					{#each recentPlans as plan}
+						<a class={`block rounded-[1.4rem] border px-4 py-4 transition ${activePlanId === plan.artifactId ? 'border-[var(--color-field)] bg-[var(--color-panel)] shadow-[0_8px_24px_rgba(18,59,43,0.08)]' : 'border-[var(--color-line)] bg-white hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]'}`} href={`/workspace?plan=${plan.artifactId}`}>
+							<div class="flex flex-wrap items-center justify-between gap-3">
+								<div>
+									<p class="text-sm font-semibold text-[var(--color-ink)]">{plan.title}</p>
+									<p class="mt-1 text-xs uppercase tracking-[0.14em] text-[var(--color-slate)]">{plan.request.ownTeamLabel} vs {plan.request.opponentTeamLabel}</p>
+								</div>
+								<div class="text-right text-xs text-[var(--color-slate)]">
+									<p>{plan.providerLabel}</p>
+									<p class="mt-1">{plan.createdAtLabel}</p>
+								</div>
+							</div>
+							<p class="mt-3 text-sm leading-6 text-[var(--color-slate)]">{plan.summary}</p>
+						</a>
+					{/each}
+				</div>
+			{:else}
+				<p class="mt-5 text-sm leading-7 text-[var(--color-slate)]">
+					No saved game plans yet. Generate the first plan while the local database is running and it will appear here for reopen and comparison flows.
+				</p>
+			{/if}
+		</div>
+
 		<div class="rounded-[2rem] border border-[var(--color-line)] bg-white/88 p-6 shadow-[0_16px_60px_rgba(18,59,43,0.08)] backdrop-blur sm:p-7">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
@@ -157,6 +200,10 @@ const isSuccess = $derived(form?.status === 'success')
 				{#if isSuccess}
 					<div class="mt-4 rounded-[1.3rem] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
 						Generated successfully. {#if form?.persisted?.artifactId}Saved artifact <code>{form.persisted.artifactId}</code>.{:else}Database persistence is optional in this slice, so the plan may be workspace-only if the database is not running.{/if}
+					</div>
+				{:else if activePlanId}
+					<div class="mt-4 rounded-[1.3rem] border border-[var(--color-line)] bg-[var(--color-panel)] px-4 py-3 text-sm text-[var(--color-slate)]">
+						Viewing saved plan <code>{activePlanId}</code>. The request form is prefilled from this history item so you can iterate from the same brief.
 					</div>
 				{/if}
 

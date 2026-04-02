@@ -75,11 +75,13 @@ export async function getWorkspaceData(): Promise<GamePlanWorkspaceData> {
 			organizationId: organization?.id ?? null,
 			organizationName: organization?.name ?? fallbackWorkspace.organizationName,
 			teamOptions:
-				ownTeams.map((team) => ({ label: team.name, value: team.name })) ||
-				fallbackWorkspace.teamOptions,
+				ownTeams.length > 0
+					? ownTeams.map((team) => ({ label: team.name, value: team.name }))
+					: fallbackWorkspace.teamOptions,
 			opponentOptions:
-				opponents.map((team) => ({ label: team.name, value: team.name })) ||
-				fallbackWorkspace.opponentOptions,
+				opponents.length > 0
+					? opponents.map((team) => ({ label: team.name, value: team.name }))
+					: fallbackWorkspace.opponentOptions,
 			stats: [
 				{
 					label: 'Playbooks',

@@ -59,6 +59,18 @@ export type GamePlanWorkspaceData = {
 	}
 }
 
+export type GamePlanHistoryItem = {
+	artifactId: string
+	jobId: string
+	title: string
+	summary: string
+	createdAt: string
+	createdAtLabel: string
+	providerLabel: string
+	request: GamePlanRequest
+	result: GamePlanResult
+}
+
 export const defaultGamePlanRequest: GamePlanRequest = {
 	ownTeamLabel: 'North Shore Sharks',
 	opponentTeamLabel: 'Ridgeview Ravens',

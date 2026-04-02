@@ -14,8 +14,8 @@
 
 Current status:
 
-- Initial delivery is shipped. The workspace route exists, seeded football context can load when the database is available, and the first typed game plan request flow is live.
-- The remaining work in this phase is durable workspace history, signed-in organization posture, and richer entity views.
+- Initial delivery is shipped. The workspace route exists, seeded football context can load when the database is available, the first typed game plan request flow is live, and recent saved plans can reopen from history.
+- The remaining work in this phase is signed-in organization posture, richer entity views, and a broader dashboard shell around the game plan loop.
 
 ## Phase 2 - Text-first coaching generation
 
@@ -25,7 +25,7 @@ Current status:
 
 Current status:
 
-- Initial game plan generation is shipped through a structured request flow with explainable output sections and fallback behavior when AI execution is unavailable.
+- Initial game plan generation is shipped through a structured request flow with explainable output sections, durable saved-plan history, and fallback behavior when AI execution is unavailable.
 - The next delivery in this phase should focus on play generation and remix flows that share the same artifact and persistence model.
 
 ## Phase 3 - Scouting and intelligence

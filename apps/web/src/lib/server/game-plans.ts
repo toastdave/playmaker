@@ -1,5 +1,6 @@
-import type { GamePlanRequest, GamePlanResult } from '$lib/types/game-plan'
+import type { GamePlanHistoryItem, GamePlanRequest, GamePlanResult } from '$lib/types/game-plan'
 import { analysisJobs, generatedArtifacts } from '@playmaker/db/schema'
+import { and, desc, eq } from 'drizzle-orm'
 import { executeAi } from './ai'
 import { getGenerationProcessingMode } from './ai/config'
 import { db } from './db'
@@ -13,6 +14,17 @@ type GenerateGamePlanInput = {
 type PersistedGamePlan = {
 	artifactId: string | null
 	jobId: string | null
+}
+
+type StoredGamePlanRow = {
+	artifactId: string
+	createdAt: Date
+	jobId: string
+	model: string
+	payload: unknown
+	providerRoute: 'gateway_gemini' | 'ollama_local'
+	request: unknown
+	title: string
 }
 
 function buildPrompt(request: GamePlanRequest) {
@@ -141,6 +153,29 @@ function normalizeSituationalCalls(value: unknown) {
 	return calls.length > 0 ? calls : null
 }
 
+function normalizeGamePlanRequest(value: unknown): GamePlanRequest | null {
+	if (!value || typeof value !== 'object') {
+		return null
+	}
+
+	const record = value as Record<string, unknown>
+	const request = {
+		ownTeamLabel: typeof record.ownTeamLabel === 'string' ? record.ownTeamLabel : '',
+		opponentTeamLabel: typeof record.opponentTeamLabel === 'string' ? record.opponentTeamLabel : '',
+		weekLabel: typeof record.weekLabel === 'string' ? record.weekLabel : '',
+		offensiveIdentity: typeof record.offensiveIdentity === 'string' ? record.offensiveIdentity : '',
+		defensiveIdentity: typeof record.defensiveIdentity === 'string' ? record.defensiveIdentity : '',
+		priorityFocus: typeof record.priorityFocus === 'string' ? record.priorityFocus : '',
+		knownTendencies: typeof record.knownTendencies === 'string' ? record.knownTendencies : '',
+		redZoneFocus: typeof record.redZoneFocus === 'string' ? record.redZoneFocus : '',
+		twoMinuteFocus: typeof record.twoMinuteFocus === 'string' ? record.twoMinuteFocus : '',
+		personnelNotes: typeof record.personnelNotes === 'string' ? record.personnelNotes : '',
+		additionalNotes: typeof record.additionalNotes === 'string' ? record.additionalNotes : '',
+	}
+
+	return request.ownTeamLabel && request.opponentTeamLabel && request.weekLabel ? request : null
+}
+
 function extractJsonBlock(text: string) {
 	const fencedMatch = text.match(/```json\s*([\s\S]*?)```/i)
 
@@ -199,6 +234,87 @@ function parseGamePlan(text: string, model: string, route: string): GamePlanResu
 	}
 }
 
+function normalizeStoredGamePlanResult(
+	value: unknown,
+	model: string,
+	route: string
+): GamePlanResult | null {
+	if (!value || typeof value !== 'object') {
+		return null
+	}
+
+	const record = value as Record<string, unknown>
+	const situationalCalls = normalizeSituationalCalls(record.situationalCalls)
+	const provider =
+		record.provider && typeof record.provider === 'object'
+			? (record.provider as Record<string, unknown>)
+			: null
+
+	if (
+		typeof record.title !== 'string' ||
+		typeof record.summary !== 'string' ||
+		!isStringArray(record.offensiveObjectives) ||
+		!isStringArray(record.defensiveObjectives) ||
+		!isStringArray(record.openingScript) ||
+		!situationalCalls ||
+		!isStringArray(record.practicePriorities) ||
+		!isStringArray(record.alerts) ||
+		!isStringArray(record.explanation)
+	) {
+		return null
+	}
+
+	return {
+		title: record.title,
+		summary: record.summary,
+		offensiveObjectives: record.offensiveObjectives,
+		defensiveObjectives: record.defensiveObjectives,
+		openingScript: record.openingScript,
+		situationalCalls,
+		practicePriorities: record.practicePriorities,
+		alerts: record.alerts,
+		explanation: record.explanation,
+		provider: {
+			mode: provider?.mode === 'ai' ? 'ai' : 'fallback',
+			model: typeof provider?.model === 'string' ? provider.model : model,
+			route: typeof provider?.route === 'string' ? provider.route : route,
+		},
+		rawText: typeof record.rawText === 'string' ? record.rawText : null,
+	}
+}
+
+function formatProviderLabel(result: GamePlanResult) {
+	return `${result.provider.mode} / ${result.provider.route}`
+}
+
+function formatCreatedAtLabel(date: Date) {
+	return new Intl.DateTimeFormat('en-US', {
+		dateStyle: 'medium',
+		timeStyle: 'short',
+	}).format(date)
+}
+
+function toHistoryItem(row: StoredGamePlanRow): GamePlanHistoryItem | null {
+	const request = normalizeGamePlanRequest(row.request)
+	const result = normalizeStoredGamePlanResult(row.payload, row.model, row.providerRoute)
+
+	if (!request || !result) {
+		return null
+	}
+
+	return {
+		artifactId: row.artifactId,
+		jobId: row.jobId,
+		title: row.title,
+		summary: result.summary,
+		createdAt: row.createdAt.toISOString(),
+		createdAtLabel: formatCreatedAtLabel(row.createdAt),
+		providerLabel: formatProviderLabel(result),
+		request,
+		result,
+	}
+}
+
 async function persistGeneratedGamePlan(
 	input: GenerateGamePlanInput,
 	result: GamePlanResult
@@ -244,6 +360,82 @@ async function persistGeneratedGamePlan(
 		return { artifactId: artifact.id, jobId: job.id }
 	} catch {
 		return { artifactId: null, jobId: null }
+	}
+}
+
+export async function listRecentGamePlans(
+	organizationId: string | null,
+	limit = 6
+): Promise<GamePlanHistoryItem[]> {
+	if (!organizationId || !process.env.DATABASE_URL) {
+		return []
+	}
+
+	try {
+		const rows = await db
+			.select({
+				artifactId: generatedArtifacts.id,
+				createdAt: generatedArtifacts.createdAt,
+				jobId: analysisJobs.id,
+				model: analysisJobs.model,
+				payload: generatedArtifacts.payloadJsonb,
+				providerRoute: analysisJobs.providerRoute,
+				request: analysisJobs.inputJsonb,
+				title: generatedArtifacts.title,
+			})
+			.from(generatedArtifacts)
+			.innerJoin(analysisJobs, eq(generatedArtifacts.jobId, analysisJobs.id))
+			.where(
+				and(
+					eq(generatedArtifacts.artifactType, 'game_plan'),
+					eq(analysisJobs.organizationId, organizationId)
+				)
+			)
+			.orderBy(desc(generatedArtifacts.createdAt))
+			.limit(limit)
+
+		return rows
+			.map((row) => toHistoryItem(row as StoredGamePlanRow))
+			.filter((entry): entry is GamePlanHistoryItem => Boolean(entry))
+	} catch {
+		return []
+	}
+}
+
+export async function getGamePlanByArtifactId(
+	organizationId: string | null,
+	artifactId: string | null
+): Promise<GamePlanHistoryItem | null> {
+	if (!organizationId || !artifactId || !process.env.DATABASE_URL) {
+		return null
+	}
+
+	try {
+		const [row] = await db
+			.select({
+				artifactId: generatedArtifacts.id,
+				createdAt: generatedArtifacts.createdAt,
+				jobId: analysisJobs.id,
+				model: analysisJobs.model,
+				payload: generatedArtifacts.payloadJsonb,
+				providerRoute: analysisJobs.providerRoute,
+				request: analysisJobs.inputJsonb,
+				title: generatedArtifacts.title,
+			})
+			.from(generatedArtifacts)
+			.innerJoin(analysisJobs, eq(generatedArtifacts.jobId, analysisJobs.id))
+			.where(
+				and(
+					eq(generatedArtifacts.id, artifactId),
+					eq(generatedArtifacts.artifactType, 'game_plan'),
+					eq(analysisJobs.organizationId, organizationId)
+				)
+			)
+			.limit(1)
+
+		return row ? toHistoryItem(row as StoredGamePlanRow) : null
+	} catch {
+		return null
 	}
 }
 
