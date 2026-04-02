@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:17.9-alpine3.23
+    container_name: playmaker-postgres
+    environment:
+      POSTGRES_DB: playmaker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '1402:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d playmaker']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: playmaker-minio
+    command: server /data --console-address ':9001'
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    ports:
+      - '1405:9000'
+      - '1406:9001'
+    volumes:
+      - minio-data:/data
+
+  createbuckets:
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    depends_on:
+      - minio
+    entrypoint:
+      [
+        '/bin/sh',
+        '-c',
+        'until mc alias set local http://minio:9000 minio minio123; do sleep 1; done; mc mb -p local/playmaker-assets || true'
+      ]
+    restart: 'no'
+
+  mailpit:
+    image: axllent/mailpit:v1.29.4
+    container_name: playmaker-mailpit
+    ports:
+      - '1403:1025'
+      - '1404:8025'
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: playmaker-ollama
+    ports:
+      - '1407:11434'
+    volumes:
+      - ollama-data:/root/.ollama
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: development
+    container_name: playmaker-web
+    environment:
+      CHOKIDAR_USEPOLLING: 'true'
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/playmaker
+      OLLAMA_BASE_URL: http://ollama:11434
+      S3_ENDPOINT: http://minio:9000
+      SMTP_HOST: mailpit
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      ollama:
+        condition: service_started
+    ports:
+      - '1401:1401'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: bun run dev -- --host 0.0.0.0 --port 1401
+
+volumes:
+  postgres-data:
+  minio-data:
+  ollama-data:
