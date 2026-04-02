@@ -14,8 +14,8 @@
 
 Current status:
 
-- Initial delivery is shipped. The workspace route exists, seeded football context can load when the database is available, the first typed game plan request flow is live, and recent saved plans can reopen from history.
-- The remaining work in this phase is signed-in organization posture, richer entity views, and a broader dashboard shell around the game plan loop.
+- Initial delivery is shipped. The workspace route exists, seeded football context can load when the database is available, the first typed game plan request flow is live, recent saved plans can reopen from history, and the first play lab route is in place.
+- The remaining work in this phase is signed-in organization posture, richer entity views, and a broader dashboard shell around the game plan and play lab loops.
 
 ## Phase 2 - Text-first coaching generation
 
@@ -25,8 +25,8 @@ Current status:
 
 Current status:
 
-- Initial game plan generation is shipped through a structured request flow with explainable output sections, durable saved-plan history, and fallback behavior when AI execution is unavailable.
-- The next delivery in this phase should focus on play generation and remix flows that share the same artifact and persistence model.
+- Initial game plan generation and initial play generation are both shipped through structured request flows with durable history and fallback behavior when AI execution is unavailable.
+- The next delivery in this phase should focus on connecting plans to generated concepts, broadening remix/version flows, and making saved artifacts easier to manage across the workspace.
 
 ## Phase 3 - Scouting and intelligence
 
@@ -39,6 +39,11 @@ Current status:
 - Build deterministic diagram rendering from play versions
 - Store diagram assets and attach them to playbooks
 - Layer in optional AI-assisted play-image variants for presentation use
+
+Current status:
+
+- Initial deterministic diagram rendering is shipped in the play lab, driven directly from structured play data and persisted alongside play versions.
+- The next delivery in this phase should focus on exportable diagram assets, storage-backed persistence, and optional stylized presentation layers.
 
 ## Phase 5 - Async orchestration hardening
 

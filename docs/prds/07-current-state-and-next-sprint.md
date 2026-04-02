@@ -8,14 +8,15 @@
 - Product planning docs are in place for football-first generation, scouting, diagrams, and video roadmap work
 - A real `/workspace` route now exists with a structured game plan request flow and a coach-facing output surface
 - The first generation slice can fall back gracefully when AI routing is unavailable, persist generated artifacts when the database is running, and reopen saved plans from workspace history
+- A real `/workspace/plays` route now exists with structured play generation, saved concept history, persisted play rows, and deterministic diagrams backed by structured play data
 
 ## Recommended immediate priorities
 
 1. Add typed AI output schemas and UI for play generation and remixing.
-2. Implement a deterministic diagram contract for play versions.
+2. Add exportable diagram assets and richer play version management.
 3. Add the first public football source adapter and ingestion flow.
 4. Expand the workspace shell toward signed-in organization and team management.
-5. Add richer saved-plan actions such as compare, rename, and archive.
+5. Add richer saved-plan and saved-play actions such as compare, rename, archive, and cross-linking.
 
 ## Recommended defaults
 
@@ -33,3 +34,6 @@
 - generated plans can create job and artifact rows when the local database is available
 - saved plans now reopen through workspace history and repopulate the planning brief for iteration
 - the flow has been verified locally against Docker-backed Postgres with schema push, seed data, form submission, redirect, and history reload checks
+- `workspace/plays` now generates structured play concepts, saves them into playbooks and play versions, and reloads saved concepts from history for remixing
+- deterministic SVG diagrams now render directly from the structured play contract instead of generic image prompting
+- the repo has moved to a dedicated `17xx` port block after confirming the original `14xx` ports collided with another local project

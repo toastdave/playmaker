@@ -32,7 +32,7 @@ export function getAiRuntimeConfig() {
 		gatewayApiKey: coalesce(env.AI_GATEWAY_API_KEY, process.env.AI_GATEWAY_API_KEY),
 		jobRunnerToken: coalesce(env.AI_JOB_RUNNER_TOKEN, process.env.AI_JOB_RUNNER_TOKEN),
 		localBaseUrl:
-			coalesce(env.OLLAMA_BASE_URL, process.env.OLLAMA_BASE_URL) ?? 'http://localhost:1407',
+			coalesce(env.OLLAMA_BASE_URL, process.env.OLLAMA_BASE_URL) ?? 'http://localhost:1707',
 		localTextModel: coalesce(env.AI_LOCAL_TEXT_MODEL, process.env.AI_LOCAL_TEXT_MODEL) ?? 'gemma3',
 		localVisionModel:
 			coalesce(env.AI_LOCAL_VISION_MODEL, process.env.AI_LOCAL_VISION_MODEL) ?? 'llava:latest',

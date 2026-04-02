@@ -7,6 +7,6 @@ export default defineConfig({
 	server: {
 		host: true,
 		allowedHosts: ['.ts.net'],
-		port: 1401,
+		port: 1701,
 	},
 })

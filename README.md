@@ -41,8 +41,8 @@ cp .env.example .env
 2. Update `.env` for your machine:
 
 ```dotenv
-BETTER_AUTH_URL=https://<device>.<tailnet>.ts.net:1401
-BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:1401,https://<device>.<tailnet>.ts.net:1401
+BETTER_AUTH_URL=https://<device>.<tailnet>.ts.net:1701
+BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:1701,https://<device>.<tailnet>.ts.net:1701
 ```
 
 3. Install the toolchain and dependencies:
@@ -82,10 +82,10 @@ mise run dev
 
 App URLs:
 
-- Web app: `http://localhost:1401`
-- Mailpit: `http://localhost:1404`
-- MinIO console: `http://localhost:1406`
-- Ollama API: `http://localhost:1407`
+- Web app: `http://localhost:1701`
+- Mailpit: `http://localhost:1704`
+- MinIO console: `http://localhost:1706`
+- Ollama API: `http://localhost:1707`
 
 Stop supporting services:
 
@@ -128,10 +128,10 @@ mise run seed
 
 Open:
 
-- Web app: `http://localhost:1401`
-- Mailpit: `http://localhost:1404`
-- MinIO console: `http://localhost:1406`
-- Ollama API: `http://localhost:1407`
+- Web app: `http://localhost:1701`
+- Mailpit: `http://localhost:1704`
+- MinIO console: `http://localhost:1706`
+- Ollama API: `http://localhost:1707`
 
 Stop:
 
@@ -174,16 +174,16 @@ mise run tailscale:down
 Open the app from another device on your tailnet:
 
 ```text
-https://<device>.<tailnet>.ts.net:1401
+https://<device>.<tailnet>.ts.net:1701
 ```
 
-Use the full `https://` URL. This setup serves HTTPS on port `1401`; `http://` requests to the tailnet hostname will fail.
+Use the full `https://` URL. This setup serves HTTPS on port `1701`; `http://` requests to the tailnet hostname will fail.
 
 ## Auth setup
 
 - Email/password auth uses `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `BETTER_AUTH_TRUSTED_ORIGINS`
-- GitHub OAuth callback: `http://localhost:1401/api/auth/callback/github`
-- Google OAuth callback: `http://localhost:1401/api/auth/callback/google`
+- GitHub OAuth callback: `http://localhost:1701/api/auth/callback/github`
+- Google OAuth callback: `http://localhost:1701/api/auth/callback/google`
 
 ## AI setup
 
@@ -213,7 +213,7 @@ Use the full `https://` URL. This setup serves HTTPS on port `1401`; `http://` r
 
 ## Notes
 
-- The dedicated local and tailnet app port is `1401` so it follows the project `14xx` port block and does not collide with sibling repos.
+- The dedicated local and tailnet app port is `1701` so it follows the project `17xx` port block and does not collide with sibling repos.
 - The initial product lane is `11-man American football` only.
 - Play diagrams are intended to be deterministic and schema-driven first, with stylized AI image variations layered on later.
 - Video analysis is intentionally planned into the schema and orchestration model from the start, even though the MVP remains text-first.

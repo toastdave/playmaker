@@ -27,6 +27,7 @@ const { data, children }: { data: LayoutData; children: import('svelte').Snippet
 				<nav class="flex flex-wrap items-center gap-3 text-sm font-medium text-[var(--color-field-deep)]">
 					<a class="rounded-full border border-[var(--color-line)] px-4 py-2 transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/">Overview</a>
 					<a class="rounded-full border border-[var(--color-line)] px-4 py-2 transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/workspace">Workspace</a>
+					<a class="rounded-full border border-[var(--color-line)] px-4 py-2 transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/workspace/plays">Play Lab</a>
 					<a class="rounded-full border border-[var(--color-line)] px-4 py-2 transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/auth/sign-in">Sign in</a>
 					<a class="rounded-full bg-[var(--color-field)] px-4 py-2 text-white transition hover:bg-[var(--color-field-deep)]" href="/auth/sign-up">Start workspace</a>
 				</nav>
@@ -41,7 +42,7 @@ const { data, children }: { data: LayoutData; children: import('svelte').Snippet
 			<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 				<p>Football-first. Text-first. Diagram-ready. Video-ready.</p>
 				<p>
-					Local app port: <code>1401</code>
+					Local app port: <code>1701</code>
 					{#if data.user}
 						<span class="ml-3 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[var(--color-field-deep)]">
 							Signed in as {data.user.email}

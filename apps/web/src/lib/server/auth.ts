@@ -8,7 +8,7 @@ import * as schema from '@playmaker/db/schema'
 import { betterAuth } from 'better-auth'
 import { sveltekitCookies } from 'better-auth/svelte-kit'
 
-const localDevOrigins = ['http://127.0.0.1:1401', 'http://localhost:1401']
+const localDevOrigins = ['http://127.0.0.1:1701', 'http://localhost:1701']
 
 function parseOrigins(value: string | undefined) {
 	if (!value) {
@@ -22,11 +22,11 @@ function parseOrigins(value: string | undefined) {
 }
 
 const configuredBaseURL =
-	env.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || 'http://localhost:1401'
+	env.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || 'http://localhost:1701'
 const configuredSecret =
 	env.BETTER_AUTH_SECRET ||
 	process.env.BETTER_AUTH_SECRET ||
-	'development-only-better-auth-secret-1401'
+	'development-only-better-auth-secret-1701'
 
 export const auth = betterAuth({
 	baseURL: configuredBaseURL,

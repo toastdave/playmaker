@@ -119,6 +119,9 @@ const isSuccess = $derived(form?.status === 'success')
 					This flow now reloads from durable history when the database is running, so the workspace can reopen recent plans instead of only showing one-off output.
 				</p>
 				<div class="flex flex-wrap items-center gap-3">
+					<a class="rounded-full border border-[var(--color-line)] px-4 py-3 text-sm font-semibold text-[var(--color-field-deep)] transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/workspace/plays">
+						Open play lab
+					</a>
 					<a class="rounded-full border border-[var(--color-line)] px-4 py-3 text-sm font-semibold text-[var(--color-field-deep)] transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/workspace">
 						Start new brief
 					</a>

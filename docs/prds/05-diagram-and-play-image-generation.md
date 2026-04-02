@@ -11,6 +11,12 @@ Give coaches visual outputs that are reliable enough for football use today and 
 - Support for clean exportable coach-style visuals rather than freeform illustrations
 - Initial hooks for future stylized AI play-image generation
 
+## Current implementation note
+
+- The play lab now generates a deterministic SVG diagram directly from structured play request data rather than from an image prompt.
+- Saved play concepts persist both a play row and a play version row, with the diagram contract stored alongside the structured play data.
+- The current slice proves the deterministic contract and remix loop, but it does not yet export diagram files or attach diagram assets to object storage.
+
 ## Requirements
 
 - Diagram generation must be driven by structured play data, not only prompt text
@@ -47,6 +53,12 @@ Give coaches visual outputs that are reliable enough for football use today and 
 - Diagram exports remain attached to the originating play version
 - The data contract can support future AI image prompting without redesign
 - The product clearly distinguishes trusted diagram outputs from experimental visual treatments
+
+## Immediate next slice
+
+- Add export and share-ready diagram asset generation from the deterministic SVG contract
+- Add diagram metadata and object-storage persistence for saved play versions
+- Layer in optional stylized visual variants without replacing the deterministic primary output
 
 ## Non-goals
 

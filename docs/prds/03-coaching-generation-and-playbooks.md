@@ -17,7 +17,8 @@ Turn a coach prompt, roster context, and opponent profile into structured output
 - This slice collects a typed football planning brief, generates a structured plan result, and persists a generated artifact when the database is available.
 - The generated contract already separates objectives, opening script posture, situational calls, practice priorities, and explainability notes.
 - The workspace can now reopen recent saved plans and prefill the planning brief from prior history so iteration works as a real loop instead of a one-shot demo.
-- The main remaining gap is that this slice is still game-plan only; play generation, remix flows, and durable playbook editing remain next.
+- The app now also includes `/workspace/plays`, which generates structured play concepts, persists play rows and play versions, and reloads saved concepts from history for remixing.
+- The main remaining gap is richer play management and cross-linking between plans, concepts, and future install flows.
 
 ## Requirements
 
@@ -70,10 +71,10 @@ Avoid empty phrasing like `here is your plan` without football reasoning.
 
 ## Immediate next slice
 
-- Add the first play-generation request flow using the same structured artifact pattern
-- Connect generated play concepts to saved playbook rows and future diagram specs
-- Expand from one plan surface into a reusable coaching workspace dashboard
+- Connect generated play concepts back into game plan recommendations and install groupings
+- Expand from two generation surfaces into a reusable coaching workspace dashboard
 - Add richer plan management actions such as rename, archive, and compare
+- Add richer play management actions such as rename, archive, compare, and version-forward remixing
 
 ## Non-goals
 
