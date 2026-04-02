@@ -12,11 +12,21 @@
 - Add organizations, teams, players, playbooks, plays, and report views
 - Establish typed AI request and output boundaries
 
+Current status:
+
+- Initial delivery is shipped. The workspace route exists, seeded football context can load when the database is available, and the first typed game plan request flow is live.
+- The remaining work in this phase is durable workspace history, signed-in organization posture, and richer entity views.
+
 ## Phase 2 - Text-first coaching generation
 
 - Ship game plan generation
 - Ship play generation and remix flows
 - Persist outputs as structured artifacts with version history
+
+Current status:
+
+- Initial game plan generation is shipped through a structured request flow with explainable output sections and fallback behavior when AI execution is unavailable.
+- The next delivery in this phase should focus on play generation and remix flows that share the same artifact and persistence model.
 
 ## Phase 3 - Scouting and intelligence
 

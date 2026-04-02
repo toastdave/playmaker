@@ -39,8 +39,8 @@ const roadmap = [
 			</p>
 
 			<div class="mt-8 flex flex-wrap gap-3">
-				<a class="rounded-full bg-[var(--color-sun)] px-5 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[#ffbe68]" href="/auth/sign-up">
-					Start the scaffold
+				<a class="rounded-full bg-[var(--color-sun)] px-5 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[#ffbe68]" href="/workspace">
+					Open workspace demo
 				</a>
 				<a class="rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10" href="/auth/sign-in">
 					Review auth shell

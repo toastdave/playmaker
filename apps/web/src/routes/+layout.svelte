@@ -26,6 +26,7 @@ const { data, children }: { data: LayoutData; children: import('svelte').Snippet
 
 				<nav class="flex flex-wrap items-center gap-3 text-sm font-medium text-[var(--color-field-deep)]">
 					<a class="rounded-full border border-[var(--color-line)] px-4 py-2 transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/">Overview</a>
+					<a class="rounded-full border border-[var(--color-line)] px-4 py-2 transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/workspace">Workspace</a>
 					<a class="rounded-full border border-[var(--color-line)] px-4 py-2 transition hover:border-[var(--color-field)] hover:bg-[var(--color-panel)]" href="/auth/sign-in">Sign in</a>
 					<a class="rounded-full bg-[var(--color-field)] px-4 py-2 text-white transition hover:bg-[var(--color-field-deep)]" href="/auth/sign-up">Start workspace</a>
 				</nav>
